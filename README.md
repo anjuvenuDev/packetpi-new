@@ -14,7 +14,7 @@ The sender compiles a natural language prompt into a safe packet contract, sends
 Repository:
 
 ```text
-https://github.com/anjuvenuDev/packetpi
+https://github.com/anjuvenuDev/packetpi-new
 ```
 
 ## Features
@@ -35,11 +35,39 @@ https://github.com/anjuvenuDev/packetpi
 - Sender and receiver Streamlit websites
 - Raspberry Pi / ARM compatible Python stack
 
+## Platform Requirements
+
+For real PACKETPI packet tests, use Linux for the sender and receiver backends.
+
+Recommended:
+
+- Raspberry Pi OS
+- Ubuntu, Debian, Arch, Fedora, or similar Linux
+- Linux VM with bridged networking
+- Linux over Tailscale or WireGuard for remote devices
+
+Not recommended for the packet backends:
+
+- Windows native
+- macOS native
+- WSL
+
+The websites can be opened from any OS, but the actual Scapy `send()` and `sniff()` backends should run on Linux. Scapy raw sockets and packet capture behave differently on Windows/macOS, and WSL networking is virtualized enough that receiver sniffing is not reliable for this project.
+
+For laptop testing, use one of these:
+
+- One Linux laptop for local loopback demo with `interface: lo`
+- Two Linux laptops on the same LAN
+- Linux live USB on each laptop
+- Linux VMs with bridged adapters, not NAT
+
 ## Quick Start: Clone and Install
 
+For the shortest website-only walkthrough, read [Easy Use Guide](docs/EASY_USE.md).
+
 ```bash
-git clone https://github.com/anjuvenuDev/packetpi.git
-cd packetpi
+git clone https://github.com/anjuvenuDev/packetpi-new.git
+cd packetpi-new
 bash scripts/setup.sh
 ```
 
@@ -100,8 +128,8 @@ Watch the receiver website show PASS/FAIL rows. Download PCAP from the receiver 
 Clone and install on both devices:
 
 ```bash
-git clone https://github.com/anjuvenuDev/packetpi.git
-cd packetpi
+git clone https://github.com/anjuvenuDev/packetpi-new.git
+cd packetpi-new
 bash scripts/setup.sh
 ```
 
@@ -213,6 +241,7 @@ On the wire:
 
 ## Documentation
 
+- [Easy Use Guide](docs/EASY_USE.md)
 - [Installation](docs/INSTALL.md)
 - [Local Demo](docs/LOCAL_DEMO.md)
 - [Multi-Device Setup](docs/MULTI_DEVICE.md)

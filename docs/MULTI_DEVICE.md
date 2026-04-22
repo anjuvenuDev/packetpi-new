@@ -9,11 +9,29 @@ Device B: Receiver
 
 Each device should clone the same repo and run the setup script.
 
+## Required OS for Packet Backends
+
+Use Linux on the devices that run the sender and receiver APIs. The websites can be viewed from any OS, but Scapy packet sending/sniffing is expected to run on Linux.
+
+Good laptop test setups:
+
+- Laptop A Linux sender + Laptop B Linux receiver
+- One Linux laptop running local loopback demo
+- Two Linux VMs with bridged networking
+- Linux live USB on each laptop
+
+Avoid:
+
+- Windows native packet backend
+- macOS native packet backend
+- WSL receiver/sniffer
+- VM NAT networking for multi-device tests
+
 ## Clone on Both Devices
 
 ```bash
-git clone https://github.com/anjuvenuDev/packetpi.git
-cd packetpi
+git clone https://github.com/anjuvenuDev/packetpi-new.git
+cd packetpi-new
 bash scripts/setup.sh
 ```
 

@@ -1,12 +1,43 @@
 # Installation
 
-This guide assumes Linux, Raspberry Pi OS, Debian/Ubuntu, or Arch. PACKETPI uses Scapy raw packet send/sniff operations, so the API backends should be run with root privileges or equivalent network capabilities.
+This guide assumes Linux. PACKETPI uses Scapy raw packet send/sniff operations, so the API backends should be run with root privileges or equivalent network capabilities.
+
+For a click-by-click walkthrough, use [Easy Use Guide](EASY_USE.md).
+
+## Operating System Requirement
+
+For real packet transmission and sniffing, run the PACKETPI backends on Linux.
+
+Recommended systems:
+
+- Raspberry Pi OS
+- Ubuntu
+- Debian
+- Arch Linux
+- Fedora
+- Linux VM with bridged networking
+
+Not recommended for sender/receiver packet backends:
+
+- Windows native
+- macOS native
+- WSL
+
+The Streamlit websites can be viewed from any OS, but the sender and receiver API backends should run on Linux because they use Scapy `send()` and `sniff()` with raw sockets/capture interfaces.
+
+For laptops, the easiest testing options are:
+
+- Install/boot Linux directly
+- Use a Linux live USB
+- Use a Linux VM with a bridged network adapter
+
+Avoid VM NAT networking for multi-device tests because the receiver needs to see packets addressed to its own network interface.
 
 ## Clone
 
 ```bash
-git clone https://github.com/anjuvenuDev/packetpi.git
-cd packetpi
+git clone https://github.com/anjuvenuDev/packetpi-new.git
+cd packetpi-new
 ```
 
 ## Install

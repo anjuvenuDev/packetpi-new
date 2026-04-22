@@ -2,24 +2,26 @@
 
 Use this when running everything on one machine.
 
+For a shorter version, use [Easy Use Guide](EASY_USE.md).
+
 ## Terminal 1: Receiver API
 
 ```bash
-cd packetpi
+cd packetpi-new
 scripts/run_receiver_api.sh
 ```
 
 ## Terminal 2: Sender API
 
 ```bash
-cd packetpi
+cd packetpi-new
 scripts/run_sender_api.sh
 ```
 
 ## Terminal 3: Receiver Website
 
 ```bash
-cd packetpi
+cd packetpi-new
 scripts/run_receiver_ui.sh
 ```
 
@@ -32,7 +34,7 @@ http://127.0.0.1:8501
 ## Terminal 4: Sender Website
 
 ```bash
-cd packetpi
+cd packetpi-new
 scripts/run_sender_ui.sh
 ```
 
