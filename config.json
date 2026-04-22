@@ -1,0 +1,9 @@
+{
+  "interface": "lo",
+  "port": 8080,
+  "sender_backend_port": 8000,
+  "receiver_backend_port": 8001,
+  "auto_start_sniffer": true,
+  "log_unbound_packets": false,
+  "ignored_validation_ports": [8501, 8502]
+}

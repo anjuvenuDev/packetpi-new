@@ -1,0 +1,17 @@
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+
+.env
+.env.*
+
+logs/*.pcap
+logs/*.json
+capture.pcap
+
+receiver/receiver_contracts.json
+
+.DS_Store
+.idea/
+.vscode/

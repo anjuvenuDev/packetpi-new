@@ -1,0 +1,22 @@
+{
+  "contract_id": "00000000-0000-4000-8000-000000000001",
+  "protocol": "TCP",
+  "fields": {
+    "dport": 8080
+  },
+  "scapy_code": "IP(dst=receiver_ip)/TCP(dport=8080)/Raw(load=payload)",
+  "rules": [
+    "payload.isupper()",
+    "payload.isalpha()",
+    "len(payload) == 5"
+  ],
+  "integrity": {
+    "method": "sha256",
+    "value": "3733cd977ff8eb18b987357e22ced99f46097f31ecb239e878ae63760e83e4d5"
+  },
+  "metadata": {
+    "description": "TCP packet where payload is uppercase and length 5",
+    "source": "sample",
+    "sample_payload": "HELLO"
+  }
+}
