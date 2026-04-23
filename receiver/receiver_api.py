@@ -32,6 +32,15 @@ class ContractRequest(BaseModel):
 contracts_lock = threading.Lock()
 contracts: dict[str, dict[str, Any]] = {}
 sniffer: Optional[PacketSniffer] = None
+packet_stats_lock = threading.Lock()
+packet_stats: dict[str, Any] = {
+    "handled": 0,
+    "logged": 0,
+    "dropped_ignored_port": 0,
+    "dropped_unbound": 0,
+    "last_drop_reason": None,
+    "last_drop_summary": None,
+}
 
 
 def _load_config() -> dict[str, Any]:
@@ -119,6 +128,36 @@ def _packet_uses_ignored_port(packet, ignored_ports: set[int]) -> bool:
     return False
 
 
+def _record_packet_stat(kind: str, packet=None, reason: Optional[str] = None) -> None:
+    with packet_stats_lock:
+        packet_stats["handled"] += 1
+        if kind == "logged":
+            packet_stats["logged"] += 1
+            return
+        packet_stats[kind] += 1
+        packet_stats["last_drop_reason"] = reason
+        packet_stats["last_drop_summary"] = packet.summary() if packet is not None else None
+
+
+def _packet_stats() -> dict[str, Any]:
+    with packet_stats_lock:
+        return dict(packet_stats)
+
+
+def _reset_packet_stats() -> None:
+    with packet_stats_lock:
+        packet_stats.update(
+            {
+                "handled": 0,
+                "logged": 0,
+                "dropped_ignored_port": 0,
+                "dropped_unbound": 0,
+                "last_drop_reason": None,
+                "last_drop_summary": None,
+            }
+        )
+
+
 def _handle_packet(packet) -> None:
     config = _load_config()
     ignored_ports = {
@@ -127,8 +166,10 @@ def _handle_packet(packet) -> None:
         *[int(port) for port in config.get("ignored_validation_ports", [])],
     }
     if _packet_uses_ignored_port(packet, ignored_ports):
+        _record_packet_stat("dropped_ignored_port", packet, "ignored backend/UI port")
         return
     if not config.get("log_unbound_packets", False) and not _packet_contains_binding(packet):
+        _record_packet_stat("dropped_unbound", packet, "missing PACKETPI binding markers")
         return
 
     result = validate(packet, contract_lookup=_get_contract)
@@ -141,6 +182,7 @@ def _handle_packet(packet) -> None:
         "errors": result["errors"],
     }
     _append_log(entry)
+    _record_packet_stat("logged")
 
 
 def _start_sniffer_from_config() -> dict[str, Any]:
@@ -175,7 +217,7 @@ def startup() -> None:
 @app.get("/health")
 async def health():
     status = sniffer.status() if sniffer is not None else {"running": False}
-    return {"status": "ok", "component": "receiver", "sniffer": status}
+    return {"status": "ok", "component": "receiver", "sniffer": status, "packet_stats": _packet_stats()}
 
 
 @app.post("/start_sniffer")
@@ -220,6 +262,7 @@ async def logs():
 async def clear_logs():
     _ensure_paths()
     LOG_PATH.write_text("[]")
+    _reset_packet_stats()
     return {"status": "PASS", "message": "Logs cleared"}
 
 
@@ -227,6 +270,7 @@ async def clear_logs():
 async def clear_all():
     _ensure_paths()
     LOG_PATH.write_text("[]")
+    _reset_packet_stats()
     if PCAP_PATH.exists():
         PCAP_PATH.write_bytes(b"")
     return {"status": "PASS", "message": "Logs and PCAP cleared"}

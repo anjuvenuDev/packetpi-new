@@ -84,15 +84,25 @@ filtered_logs = filtered_logs[-latest_limit:][::-1]
 pass_count = sum(1 for entry in filtered_logs if entry.get("status") == "PASS")
 fail_count = sum(1 for entry in filtered_logs if entry.get("status") == "FAIL")
 sniffer_status = health.get("sniffer") or {}
+packet_stats = health.get("packet_stats") or {}
 
-metric_cols = st.columns(4)
+metric_cols = st.columns(5)
 metric_cols[0].metric("PASS", pass_count)
 metric_cols[1].metric("FAIL", fail_count)
 metric_cols[2].metric("Captured", sniffer_status.get("captured", 0))
 metric_cols[3].metric("Sniffer", "ON" if sniffer_status.get("running") else "OFF")
+metric_cols[4].metric("Logged", packet_stats.get("logged", len(logs)))
 
 if sniffer_status.get("last_error"):
     st.warning(sniffer_status["last_error"])
+
+if packet_stats:
+    debug_cols = st.columns(3)
+    debug_cols[0].metric("Ignored Port", packet_stats.get("dropped_ignored_port", 0))
+    debug_cols[1].metric("Missing Binding", packet_stats.get("dropped_unbound", 0))
+    debug_cols[2].metric("Handled", packet_stats.get("handled", 0))
+    if packet_stats.get("last_drop_reason"):
+        st.caption(f"Last dropped: {packet_stats['last_drop_reason']} - {packet_stats.get('last_drop_summary', '')}")
 
 if filtered_logs:
     rows = []
